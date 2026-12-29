@@ -1,29 +1,26 @@
 # github-commit
 
-A Claude Code and Google Antigravity plugin that turns uncommitted working-tree changes into a clean series of semantic **Conventional Commits** on the current branch — without creating branches, adding `Co-Authored-By` trailers, or pushing without confirmation.
+A plugin for Claude Code and Google Antigravity that splits your uncommitted changes into separate commits, with messages in the Conventional Commits format.
 
-## What it does
+It commits on the branch you are on. It never creates branches, never adds `Co-Authored-By`, and only pushes if you say yes.
 
-- **Plans and groups changes** (`skills/github-commit/plan.py`): inspects status, numstat and hunk headers, orders groups from inner layers out, and ignores local/temporary/agent leftovers.
-- **Screens diffs before staging**: flags secrets, tokens, private keys, personal data, and non-generic terms when committing skills.
-- **Cleans the added code** (`skills/github-commit/comments.py`): removes comments that do not explain a business rule and leftover `console.log` calls, without touching code that was already there.
-- **Partial staging without `git add -p`** (`skills/github-commit/stage.py`): lists numbered hunks per file and stages only selected changes straight into the index.
-- **Release notes & version tags**: updates the project's changelog/release notes file and manages local `X.Y.Z` tags when applicable.
-- **Final verification** (`skills/github-commit/finish.py`): prints the commit list and every comment that was kept, checks that no `Co-Authored-By` or `Generated with` trailer slipped in, and asks before pushing.
+## What happens when you run it
 
-Helper scripts use Python 3.8+ standard library only.
+1. It lists the changed files and groups the ones that belong together. Temporary files, caches and plan files are left out.
+2. It checks the added lines for passwords, tokens, private keys and personal data. If it finds any, it stops and asks you before committing them.
+3. It removes comments that don't explain a business rule, and `console.log` calls. In style files it removes every comment. Only new or changed lines are touched, and `console.error`, `console.warn` and `console.info` stay.
+4. It makes one commit per change. If a file has two unrelated changes, each one goes in its own commit.
+5. It updates the changelog and creates the version tag, if the project uses them.
+6. It shows the commits and every comment that was kept, then asks if you want to push.
+
+Changes to READMEs and other docs are only committed if you agree.
+
+## Requirements
+
+- Git
+- Python 3.8 or later (no packages to install)
 
 ## Install
-
-### Google Antigravity
-
-Clone into your global plugins folder (or `.agents/plugins/github-commit` inside a workspace):
-
-```bash
-git clone https://github.com/guraiken/github-commit ~/.gemini/config/plugins/github-commit
-```
-
-Alternatively, clone anywhere and register it in `~/.gemini/config/plugins.json`. Antigravity discovers `plugin.json` and `skills/github-commit/SKILL.md` automatically.
 
 ### Claude Code
 
@@ -31,3 +28,38 @@ Alternatively, clone anywhere and register it in `~/.gemini/config/plugins.json`
 /plugin marketplace add guraiken/github-commit
 /plugin install github-commit@github-commit
 ```
+
+### Google Antigravity
+
+Clone it into your plugins folder:
+
+```bash
+git clone https://github.com/guraiken/github-commit ~/.gemini/config/plugins/github-commit
+```
+
+To use it in a single workspace, clone it into `.agents/plugins/github-commit` instead. You can also clone it anywhere and add the path to `~/.gemini/config/plugins.json`.
+
+## Use
+
+In Claude Code, run:
+
+```text
+/github-commit:github-commit
+```
+
+Or ask for it in your own words, for example "commit this in separate commits".
+
+## Scripts
+
+The skill runs these for you, but they also work on their own. They are in `skills/github-commit/`.
+
+| Script | What it does |
+|---|---|
+| `plan.py` | Groups the changed files and checks for sensitive data |
+| `comments.py` | Lists the comments and `console.log` calls you added |
+| `stage.py` | Stages only some of the changes in a file |
+| `finish.py` | Shows the commits that were made and what was left out |
+
+## License
+
+[MIT](LICENSE)
