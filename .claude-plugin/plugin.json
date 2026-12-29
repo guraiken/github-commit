@@ -1,0 +1,16 @@
+{
+  "name": "github-commit",
+  "version": "1.0.0",
+  "description": "Group uncommitted changes into clean Conventional Commits after screening for secrets and personal data, update release notes, and manage local version tags.",
+  "keywords": [
+    "git",
+    "commit",
+    "conventional-commits",
+    "changelog",
+    "release-notes",
+    "secrets-scanning"
+  ],
+  "author": {
+    "name": "guraiken"
+  }
+}

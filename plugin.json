@@ -1,0 +1,15 @@
+{
+  "name": "github-commit",
+  "displayName": "GitHub Commit",
+  "version": "1.0.0",
+  "description": "Group uncommitted changes into clean Conventional Commits after screening for secrets and personal data, update release notes, and manage local version tags.",
+  "author": {
+    "name": "guraiken"
+  },
+  "repository": "https://github.com/guraiken/github-commit",
+  "suggestedPrompts": [
+    "Commit my uncommitted changes as separate semantic commits",
+    "Screen the current diff for secrets and plan the commits",
+    "Commit the changes from this session and update the release notes"
+  ]
+}

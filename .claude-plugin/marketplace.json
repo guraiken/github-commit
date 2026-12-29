@@ -1,0 +1,16 @@
+{
+  "name": "github-commit",
+  "owner": {
+    "name": "guraiken"
+  },
+  "plugins": [
+    {
+      "name": "github-commit",
+      "source": "./",
+      "description": "Semantic Conventional Commits with secret screening, partial staging, release notes and version tags."
+    }
+  ],
+  "metadata": {
+    "description": "Semantic Conventional Commits workflow for Claude Code and Google Antigravity."
+  }
+}
