@@ -19,7 +19,7 @@ Four helper scripts sit next to this file (standard library only, Python 3.8+). 
 |---|---|
 | `python <skill>/plan.py` | Reads status, numstat and hunk headers (never the hunk bodies), screens the added lines, groups the files and orders the groups. Prints a compact plan. `--json` for the same as JSON. |
 | `python <skill>/stage.py list <file>` / `add <file> 1,3-4` / `check` | Partial staging without `git add -p`: numbers a file's changes against the index, stages only the chosen ones straight into the index (working tree untouched), and shows what is staged and what is left. |
-| `python <skill>/comments.py` | Lists every comment and every debug `console` call on the added lines of the uncommitted changes, as `file:line text`. Tool directives are left out. `--since <sha>` does the same for commits. |
+| `python <skill>/comments.py` | Lists every comment and every debug `console` call on the added lines of the uncommitted changes, as `file:line text`. Tool directives are left out, and comments that look AI-written or too long are marked `[rewrite: ...]`. `--since <sha>` does the same for commits. |
 | `python <skill>/finish.py --since <sha>` | Final report: hash, subject and files of each commit of the run, the attribution-trailer check (exits 1 if one slipped in), the comments kept and any `console` call left, what is left, and ahead/behind against the upstream. |
 
 Use them instead of reading full diffs: read a diff only where the plan leaves the decision to you.
@@ -63,15 +63,26 @@ A skill that lives inside a project (`<repo>/.claude/skills/…`) and is meant o
 
 If something turns up: **stop before committing the skill**. List each term with file and line, and propose the generic version (a placeholder such as `<module>`, a neutral example, or a rule stated in general terms). Commit the skill only after the user approves the generic version or explicitly keeps the original.
 
-### 2.3 Remove unnecessary comments
+### 2.3 Clean the comments
 
-Clean the comments before staging, by editing the working tree. Only comments on added or changed lines count; leave the ones that were already in the code alone, unless the user asks. `comments.py` lists them; for a file type it does not know, read the diff (`git diff -- <file>`, and the whole file when it is new).
+Do this before staging, by editing the working tree. First remove the comments that are not needed, then rewrite the ones that stay. Only comments on added or changed lines count; leave the ones that were already in the code alone, unless the user asks. `comments.py` lists them; for a file type it does not know, read the diff (`git diff -- <file>`, and the whole file when it is new).
 
 - **Style files: remove every comment.** CSS, SCSS, Sass, Less, Stylus, PostCSS and the like (style blocks inside components, CSS-in-JS, theme and design-token files), including section banners and commented-out rules.
 - **All other code: keep a comment only when it is necessary and explains a business rule** — a constraint, exception or decision of the domain that the code cannot show by itself. Remove everything else: comments that repeat what the code does or what its names already say, section dividers, step-by-step narration, notes about the change itself, commented-out code. When in doubt, remove it.
 - **Not comments for this rule, never remove:** text a tool reads or the law requires — shebangs, encoding lines, linter, formatter, compiler and type-checker directives (`eslint-disable`, `@ts-expect-error`, `# noqa`, `stylelint-disable`), `sourceMappingURL`, license headers, and comments that generate output (docstrings or annotations used by an API doc or schema generator). Markdown and other prose are out of scope too.
 
 Remove only the comment and the blank lines it leaves behind; never change the code around it. Do not match blindly by `//` or `#`: they also appear in URLs, strings, colors and selectors. No confirmation is needed. If the file already had staged changes, follow the `STAGED already` rule from step 1 first.
+
+**Rewrite the comments that stay.** Each one must be short, clear and read as if a developer of the project wrote it:
+
+- One line and one idea: the rule and, when it is not obvious, its reason. Aim for 100 characters or fewer; use a second line only if the rule does not fit.
+- Plain, direct words, in the language the project's comments already use. Say the rule itself, not that a rule exists ("Guests cannot use store credit", not "This check is important to ensure that guests are properly handled").
+- Remove typical AI wording: openers such as "Note that", "This function", "Here we", "It's important to"; filler such as "ensure", "robust", "seamless", "leverage", "comprehensive" and their equivalents in other languages; "not only X but also Y"; talking to the reader; telling the story of the change ("now", "updated to", "as requested").
+- Remove typical AI markup: em dashes, curly quotes, the ellipsis character, arrows, emojis, Markdown (`**bold**`, headings, bullets), "Step 1:" labels, banners.
+- Remove any mention of an AI, assistant, model, prompt or conversation as the author or source. Names stay when they are part of the product, such as a client for an AI provider's API.
+- Keep the facts: values, units, ticket or law references, and examples that make a format clear. Read the code around the comment and check that what it says is true; if it is wrong, correct it, and if you cannot tell, ask.
+
+`comments.py` marks the likely cases with `[rewrite: ...]`. The marks are hints: wording it does not know still has to be cleaned, and a mark can be wrong. Only the comment changes, never strings or code.
 
 ### 2.4 Remove console.log calls
 
@@ -82,7 +93,7 @@ In the same pass, remove the debug `console` calls on added or changed lines: `l
 - Do not change behavior: if an argument does work (`console.log(save())`, `await`, an assignment), keep that expression as its own statement. If the call is the only body of an `if`, a `catch` or an arrow function, leave valid code behind; when the empty block would hide an error, stop and ask.
 - Calls that were already in the code stay, unless the user asks.
 
-After 2.3 and 2.4, check with `git diff` that only comments and console calls went away, run the project's quick checks (type check, lint or tests) when it has them, and run `comments.py` and `plan.py` again, because the line counts changed. What `comments.py` still lists is what you decided to keep.
+After 2.3 and 2.4, check with `git diff` that only comments and console calls changed, run the project's quick checks (type check, lint or tests) when it has them, and run `comments.py` and `plan.py` again, because the line counts changed. What `comments.py` still lists is what you decided to keep.
 
 ## 3. Review the groups and stage them
 

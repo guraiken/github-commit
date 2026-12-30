@@ -4,8 +4,9 @@ or a regex is not a comment).
     python comments.py                 # the uncommitted changes, untracked files included
     python comments.py --since <sha>   # what the commits after <sha> added
 
-Tool directives (shebangs, linter/compiler comments, license headers) are not listed. `finish.py` prints
-the same lists for the commits of the run.
+Tool directives (shebangs, linter/compiler comments, license headers) are not listed. Comments that look
+AI-written or too long are marked `[rewrite: ...]`, as a hint. `finish.py` prints the same lists for the
+commits of the run.
 """
 import argparse
 import os
@@ -31,6 +32,30 @@ CONSOLE_RE = re.compile(
 HUNK_RE = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 REGEX_BEFORE = set("(,=:[!&|?{;+-*%~^>")
 REGEX_WORD_RE = re.compile(r"\b(return|typeof|case|in|of|delete|void|throw|new|await|yield)$")
+
+MAX_COMMENT = 120
+REWRITE_RES = [
+    ("dash", re.compile("[\u2013\u2014]")),
+    ("typographic character", re.compile("[\u201c\u201d\u2018\u2019\u2026]")),
+    ("arrow or emoji", re.compile("[\u2190-\u21ff\u2600-\u27bf\u2b00-\u2bff\U0001f000-\U0001faff]")),
+    ("markdown", re.compile(r"\*\*[^*\s][^*]*\*\*|(?:^|\s)#{2,}\s")),
+    ("banner or step label", re.compile(r"[-=*_#~]{5,}|\b(?:step|passo|etapa)\s+\d+\s*[:.)-]", re.I)),
+    ("AI mention", re.compile(
+        r"\b(?:chatgpt|copilot|as an ai|ai[- ](?:generated|assisted)|gerado por (?:ia|ai)|"
+        r"(?:generated|written|suggested|created) (?:by|with) (?:an? )?(?:ai|claude|gpt|gemini|llm|assistant))\b", re.I)),
+    ("AI wording", re.compile(
+        r"\b(?:note that|it'?s (?:important|worth)|it is (?:important|worth)|this (?:function|method|component|hook|class) |"
+        r"here we|let'?s|ensur(?:e|es|ing)|robust(?:ly)?|seamless(?:ly)?|leverag(?:e|es|ing)|comprehensive|"
+        r"not only|as requested|vale (?:ressaltar|destacar|notar)|(?:é|e) importante|"
+        r"est[ae] (?:fun[cç][aã]o|m[eé]todo|componente|hook|classe)|aqui n[oó]s|garant(?:e|ir|indo) que|"
+        r"robust[ao]|abrangente|conforme solicitado)", re.I)),
+]
+
+
+def rewrite_hints(body):
+    """Why a comment probably needs rewriting: AI wording or markup, or length."""
+    hints = [name for name, pattern in REWRITE_RES if pattern.search(body)]
+    return hints + ["long"] if len(body) > MAX_COMMENT else hints
 
 
 def extension(path):
@@ -265,7 +290,8 @@ def print_report(comments, calls, comment_title, call_title):
     for title, rows in ((comment_title, comments), (call_title, calls)):
         print(f"{title}: {len(rows) or 'none'}")
         for path, line, body in rows:
-            print(f"  {path}:{line} {body}")
+            hints = rewrite_hints(body) if rows is comments else []
+            print(f"  {path}:{line} {body}" + (f"  [rewrite: {', '.join(hints)}]" if hints else ""))
 
 
 def main():
