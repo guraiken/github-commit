@@ -54,7 +54,7 @@ def main():
         parent = git("rev-parse", "--verify", "-q", f"{shas[0]}^", check=False).strip()
         print_report(*collect(args.since or parent or EMPTY_TREE, "HEAD"),
                      "COMMENTS KEPT in the commits (list all in the report)",
-                     "CONSOLE CALLS left in the commits (remove or justify)")
+                     "CONSOLE CALLS left in the commits (give the reason for each)")
     left = git("status", "--short", check=False).rstrip()
     print("left in the working tree:\n" + left if left else "working tree clean")
     upstream = git("rev-parse", "--abbrev-ref", "@{upstream}", check=False).strip()

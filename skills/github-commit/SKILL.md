@@ -1,6 +1,6 @@
 ---
 name: github-commit
-description: Commit the current working-tree changes as separate semantic commits (English, Conventional Commits, no Co-Authored-By), grouped by what makes sense for the task, after screening the diff for secrets and personal data and checking that any skill being committed is generic, remove comments that do not explain a business rule (and every comment in style files) and leftover console.log calls, update the project's release-notes/changelog file when there is one, and create or move the local version tag when the app is versioned by git tags. Commits on the current branch only (never creates, switches or merges branches), then shows how the commits were made, lists every comment kept, confirms they have no Co-Authored-By, and asks whether to push. Use when the user runs /github-commit or asks to "commitar separado", "commit semântico", "commita tudo por partes".
+description: Commit the current working-tree changes as separate semantic commits (English, Conventional Commits, no Co-Authored-By), grouped by what makes sense for the task, after screening the diff for secrets and personal data and checking that any skill being committed is generic, remove comments that do not explain a business rule (and every comment in style files) and leftover console.log calls (unless debugging or unfinished work is under way), rewrite the comments that stay so they are short and plain, update the project's release-notes/changelog file when there is one, and create or move the local version tag when the app is versioned by git tags. Commits on the current branch only (never creates, switches or merges branches), then shows how the commits were made, lists every comment kept, confirms they have no Co-Authored-By, and asks whether to push. Use when the user runs /github-commit or asks to "commitar separado", "commit semântico", "commita tudo por partes".
 ---
 
 # GitHub commit
@@ -86,7 +86,14 @@ Remove only the comment and the blank lines it leaves behind; never change the c
 
 ### 2.4 Remove console.log calls
 
-In the same pass, remove the debug `console` calls on added or changed lines: `log`, `debug`, `dir`, `dirxml`, `table`, `trace`. `comments.py` lists them. No confirmation is needed.
+The debug `console` calls are `log`, `debug`, `dir`, `dirxml`, `table` and `trace`. `comments.py` lists the ones on added or changed lines.
+
+**Decide first whether they are still in use.** Look at what you know from this session: the conversation, the task list, plan or handoff notes already read, the branch name and the latest commits.
+
+- **Leave the calls alone** when something shows the work is not finished: a debugging session or investigation still open, a bug fix not confirmed yet, a feature in progress, a test the user still has to run, or the user asking to keep the logs. Leave only the calls related to that work; the rules below apply to the others. If you cannot tell which ones are related, leave them all. They are committed with their files, and the report lists each one with the reason.
+- **Remove them** when nothing in the context points to unfinished work, or when it was already finished and confirmed. No confirmation is needed.
+
+When removing:
 
 - **Keep** `console.error`, `console.warn` and `console.info`: they report real failures and events. Keep a `console.log` only when its output is the purpose of the code (a command-line tool or build script that prints its result); say so in the report.
 - Remove the whole statement, including one that spans several lines, and any variable or import that existed only for it.
@@ -158,6 +165,6 @@ Only when the app is versioned — the plan's header shows an `X.Y.Z` tag, or th
 
 1. Run `python <skill>/finish.py --since <sha from step 1>` (or `finish.py <N>`). It prints each commit (hash, subject, files), the tag on HEAD, the attribution check, the comments kept in the commits, any `console` call left, what is left in the working tree and ahead/behind against the upstream.
 2. If it prints `ATTRIBUTION FOUND` (exit 1), remove the trailer before reporting — only on commits of this run that were not pushed: `git commit --amend -m "<line>"` for the last one, or rebuild the series — run it again, and say so.
-3. Report, in the user's language: the commits as a list (hash, subject, files); the co-author result stated explicitly (e.g. "Sem Co-Authored-By em nenhum dos N commits (verificado)"); the branch; the screening result (nothing found, or what was found and what the user decided); the comments removed (files and count); **every comment that stayed in the commits**, one by one, from the `COMMENTS KEPT` list: file and line, the full text, and in a few words why it stayed — never only a count, and say "none" when the list is empty; the `console` calls removed (files and count) and any kept, with the reason; the notes entry added; the version tag created or moved and the commit it points to; changes left uncommitted on purpose; and the ignored temporary, local or agent files.
+3. Report, in the user's language: the commits as a list (hash, subject, files); the co-author result stated explicitly (e.g. "Sem Co-Authored-By em nenhum dos N commits (verificado)"); the branch; the screening result (nothing found, or what was found and what the user decided); the comments removed (files and count) and how many were rewritten; **every comment that stayed in the commits**, one by one, from the `COMMENTS KEPT` list: file and line, the full final text, and in a few words why it stayed — never only a count, and say "none" when the list is empty; the `console` calls removed (files and count) and any kept, one by one, with the reason (for example, the debugging or feature still open); the notes entry added; the version tag created or moved and the commit it points to; changes left uncommitted on purpose; and the ignored temporary, local or agent files.
 4. **Ask whether to push** — end the report with the question, e.g. "Quer que eu dê push de `<branch>` para `origin`?" (and, if a tag was created, whether to push the tag too). Do not push before the answer. Never open a PR or merge.
 5. If the user says yes: `git push origin <current-branch>` (add `-u` only when `finish.py` said there is no upstream), plus the tag if they confirmed it. Never `--force`. Report the push result.
