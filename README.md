@@ -8,10 +8,11 @@ It commits on the branch you are on. It never creates branches, never adds `Co-A
 
 1. It lists the changed files and groups the ones that belong together. Temporary files, caches and plan files are left out.
 2. It checks the added lines for passwords, tokens, private keys and personal data. If it finds any, it stops and asks you before committing them.
-3. It removes comments that don't explain a business rule, and `console.log` calls. In style files it removes every comment. Only new or changed lines are touched, and `console.error`, `console.warn` and `console.info` stay.
-4. It makes one commit per change. If a file has two unrelated changes, each one goes in its own commit.
-5. It updates the changelog and creates the version tag, if the project uses them.
-6. It shows the commits and every comment that was kept, then asks if you want to push.
+3. It removes comments that don't explain a business rule and rewrites the ones that stay, so they are short and plain. In style files it removes every comment. Only new or changed lines are touched.
+4. It removes `console.log` calls, unless you are still debugging, fixing a bug or building the feature. `console.error`, `console.warn` and `console.info` always stay.
+5. It makes one commit per change. If a file has two unrelated changes, each one goes in its own commit.
+6. It updates the changelog and creates the version tag, if the project uses them.
+7. It shows the commits and every comment that was kept, then asks if you want to push.
 
 Changes to READMEs and other docs are only committed if you agree.
 
